@@ -57,7 +57,7 @@ pygorpmrustinfo = "0.1.6"
 [tool.poetry.group.dev.dependencies]
 tox = "3.28.0"
 pytest = "9.2.0"
-pytest-xdist = "3.8.0"
+pytest-xdist = "3.9.0"
 pytest-benchmark = "5.3.1"
 responses = "0.26.3"
 black = "26.10.1"
