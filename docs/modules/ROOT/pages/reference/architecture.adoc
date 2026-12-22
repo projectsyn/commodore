@@ -452,6 +452,12 @@ For the secret reference mentioned above, Commodore generates a Kapitan secret
 file in `catalog/refs/path/to/secret/thekey` with `path/to/secret:thekey` as
 the reference to the Vault secret.
 
+[NOTE]
+====
+All Kapitan secret references must use plain relative paths.
+Commodore will raise an error if it encounters a secret reference path that would result in writing the reference file outside `catalog/refs`.
+====
+
 Kapitan's `vaultkv` secret engine is configured in the class `global.common`
 under the dict `secret_management`.
 The configuration defaults to https://vault-prod.syn.vshn.net and a back-end with
