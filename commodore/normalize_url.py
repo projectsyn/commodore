@@ -17,8 +17,8 @@ def _normalize_git_ssh(url: str) -> str:
         normalize_userinfo,
         normalize_host,
         normalize_path,
-        provide_url_scheme,
     )
+    from url_normalize.provide_url_scheme import provide_url_scheme
 
     if "@" in url and not url.startswith("ssh://"):
         # Assume git@host:repo format, reformat so url_normalize understands
