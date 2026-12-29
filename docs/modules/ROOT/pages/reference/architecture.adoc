@@ -379,7 +379,10 @@ For jsonnet filters, the `filter` field holds a the path to the jsonnet file def
 The path to the jsonnet filter is relative to the component repository.
 
 The field `path` is interpreted relative to the component instance's Kapitan output, which is always in `compiled/<instance-name>`.
+Commodore skips filters which are configured to run on a `path` that resolves to a location outside `compiled/<instance-name>`.
 Therefore, field `path` needs to use the same prefix as is used for the entry in `parameters.kapitan.compile` for which the postprocessing filter should be applied.
+
+NOTE: Additionally, Commodore skips writing filter outputs which resolve to a path that's outside `compiled/<instance-name>`.
 
 Filters can be disabled by setting the optional field `enabled` in the filter definition to `false`.
 If this field isn't present, filters are treated as enabled.

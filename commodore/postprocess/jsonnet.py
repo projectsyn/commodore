@@ -10,10 +10,14 @@ from typing import Any
 
 import _gojsonnet  # type: ignore
 
+import click
+
 from commodore.config import Config
 from commodore.component import Component
 from commodore.helpers import yaml_load, yaml_load_all, yaml_dump, yaml_dump_all
 from commodore import __install_dir__
+
+from .path import filter_output_dir
 
 
 def _try_path(basedir: P, rel: str):
@@ -85,7 +89,13 @@ _native_callbacks = {
 def write_jsonnet_output(output_dir: P, output: str):
     out_objs = json.loads(output)
     for outobj, outcontents in out_objs.items():
-        outpath = output_dir / f"{outobj}.yaml"
+        outpath = (output_dir / f"{outobj}.yaml").resolve()
+        if not outpath.is_relative_to(output_dir):
+            click.secho(
+                f"   > {outpath} isn't a subdirectory of {output_dir}, skipping...",
+                fg="red",
+            )
+            continue
         if not outpath.exists():
             print(f"   > {outpath} doesn't exist, creating...")
             os.makedirs(outpath.parent, exist_ok=True)
@@ -113,7 +123,7 @@ def jsonnet_runner(
     _native_cb["commodore_inventory"] = ((), _inventory)
     kwargs["target"] = component
     kwargs["component"] = component
-    output_dir = work_dir / "compiled" / instance / path
+    output_dir = filter_output_dir(work_dir, instance, path)
     kwargs["output_path"] = str(output_dir)
     output = jsonnet_func(
         str(jsonnet_input),
@@ -158,5 +168,8 @@ def run_jsonnet_filter(
 # pylint: disable=unused-argument
 def validate_jsonnet_filter(config: Config, c: Component, instance: str, fd: dict):
     filterfile = _filter_file(c, instance, fd["filter"])
+    # NOTE(sg): We call this function to get the ValueError if the filter definition path escapes
+    # the component instance's output directory.
+    filter_output_dir(config.work_dir, instance, fd["path"])
     if not filterfile.is_file():
         raise ValueError("Jsonnet filter definition does not exist")

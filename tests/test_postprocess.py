@@ -3,10 +3,12 @@ Tests for postprocessing
 """
 
 import os
+import tempfile
 
 import click
 import pytest
 import yaml
+from pathlib import Path
 from textwrap import dedent
 
 from commodore.config import Config
@@ -237,6 +239,53 @@ def test_postprocess_components(
         assert "Skipping disabled filter" in captured.out
 
 
+@pytest.mark.parametrize("escaping_path", ["../foo", "foo/../../bar", "/tmp/XXX"])
+def test_postprocess_components_skips_escaping_output_path(
+    tmp_path, cli_runner, capsys, escaping_path
+):
+    call_component_new(tmp_path, cli_runner)
+
+    component_dir = tmp_path / "dependencies" / "test-component"
+
+    # NOTE(sg): We generate a unique tempdir here when testing whether an absolute output path can
+    # escape the component instance's output directory.
+    tdir = tempfile.TemporaryDirectory()
+    if escaping_path == "/tmp/XXX":
+        escaping_path = Path(tdir.name) / "foo"
+
+    f = _make_ns_filter(tmp_path, "myns", jsonnet=True, create_namespace=True)
+    filterpath = component_dir / f["filters"][0]["filter"]
+    with open(filterpath, "w") as ff:
+        ff.write(dedent(f"""
+                {"{"}
+                    '{escaping_path}': {"{"}escaped: true{"}"},
+                    'foo': {"{"}escaped: false{"}"},
+                {"}"}
+                """))
+
+    testf, config, inventory, components = _setup(tmp_path, f)
+
+    postprocess_components(config, inventory, components)
+
+    out_dir = tmp_path / "compiled" / "test-component"
+    fpath = out_dir / f["filters"][0]["path"]
+    escaped_path = (fpath / f"{escaping_path}.yaml").resolve()
+    regular_path = (fpath / "foo.yaml").resolve()
+    captured = capsys.readouterr()
+
+    assert not escaped_path.exists()
+    assert (
+        f"   > {escaped_path} isn't a subdirectory of {fpath}, skipping..."
+        in captured.out
+    )
+    assert regular_path.exists()
+    with open(regular_path, "r") as of:
+        ofcontents = yaml.safe_load(of)
+        assert ofcontents == {"escaped": False}
+
+    tdir.cleanup()
+
+
 @pytest.mark.parametrize(
     "error,expected",
     [
@@ -260,6 +309,14 @@ def test_postprocess_components(
             "no-filter",
             "Jsonnet filter definition does not exist",
         ),
+        (
+            "invalid-path",
+            "Builtin filter called on path {} which isn't a subdirectory of the component instance output directory {}",
+        ),
+        (
+            "absolute-invalid-path",
+            "Builtin filter called on path {} which isn't a subdirectory of the component instance output directory {}",
+        ),
     ],
 )
 def test_postprocess_invalid_jsonnet_filter(
@@ -281,6 +338,16 @@ def test_postprocess_invalid_jsonnet_filter(
     elif error == "no-filter":
         f["filters"][0]["filter"] = "invalid.jsonnet"
         filtername = "invalid.jsonnet"
+    elif error == "invalid-path":
+        f["filters"][0]["path"] = "../test"
+        out_dir = tmp_path / "compiled" / "test-component"
+        fpath = (out_dir / "../test").resolve()
+        expected = expected.format(fpath, out_dir)
+    elif error == "absolute-invalid-path":
+        f["filters"][0]["path"] = "/tmp/test"
+        out_dir = tmp_path / "compiled" / "test-component"
+        fpath = "/tmp/test"
+        expected = expected.format(fpath, out_dir)
     else:
         raise NotImplementedError(f"Unknown test case {error}")
 
@@ -313,6 +380,11 @@ def test_postprocess_invalid_jsonnet_filter(
             "Builtin filter called on path which doesn't exist",
         ),
         (
+            "helm_namespace",
+            "output-path-escape",
+            "Builtin filter called on path {} which isn't a subdirectory of the component instance output directory {}",
+        ),
+        (
             "foo_filter",
             "no-filter",
             "Unknown builtin filter: foo_filter",
@@ -338,6 +410,12 @@ def test_postprocess_invalid_builtin_filter(
         f["filters"][0]["path"] = "does-not-exist"
         raises = False
     elif error == "no-filter":
+        raises = False
+    elif error == "output-path-escape":
+        f["filters"][0]["path"] = "../test"
+        out_dir = tmp_path / "compiled" / "test-component"
+        fpath = (out_dir / "../test").resolve()
+        expected = expected.format(fpath, out_dir)
         raises = False
     else:
         raise NotImplementedError(f"Unknown test case {error}")

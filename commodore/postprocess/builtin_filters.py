@@ -13,11 +13,7 @@ from commodore.config import Config
 from commodore.component import Component
 
 from .jsonnet import jsonnet_runner
-
-
-def _output_dir(work_dir: P, instance: str, path):
-    """Compute directory in which to apply filter"""
-    return work_dir / "compiled" / instance / path
+from .path import filter_output_dir
 
 
 def _builtin_filter_helm_namespace(
@@ -34,7 +30,7 @@ def _builtin_filter_helm_namespace(
         create_namespace = "true" if create_namespace else "false"
     exclude_objects = kwargs.get("exclude_objects", [])
     exclude_objects = "|".join([json.dumps(e) for e in exclude_objects])
-    output_dir = _output_dir(work_dir, instance, path)
+    output_dir = filter_output_dir(work_dir, instance, path)
 
     # pylint: disable=c-extension-no-member
     jsonnet_runner(
@@ -88,6 +84,6 @@ def validate_builtin_filter(config: Config, c: Component, instance: str, fd: dic
     if "filterargs" not in fd:
         raise KeyError("Builtin filter is missing required key 'filterargs'")
 
-    fpath = _output_dir(config.work_dir, instance, fd["path"])
+    fpath = filter_output_dir(config.work_dir, instance, fd["path"])
     if not fpath.exists():
         raise ValueError("Builtin filter called on path which doesn't exist")
