@@ -68,7 +68,13 @@ class SecretRef:
 
         Currently only `vaultkv` references are supported.
         """
-        reffile = P(refdir, self.ref)
+        reffile = P(refdir, self.ref).resolve()
+        # NOTE(sg): Usually, refdir should be resolved already (since we pass in `config.refs_dir`),
+        # but we still call resolve on it to ensure this check is always correct.
+        if not reffile.is_relative_to(refdir.resolve()):
+            raise click.ClickException(
+                f"Refs which aren't plain relative paths aren't supported: {self.refstr} resolves to {reffile}"
+            )
         if debug:
             click.echo(f"    > Writing to file {reffile}")
         if self.type != "vaultkv":

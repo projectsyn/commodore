@@ -5,6 +5,8 @@ from pathlib import Path
 from commodore import refs
 from commodore.config import Config
 
+import click
+
 
 @pytest.fixture
 def inventory():
@@ -106,3 +108,29 @@ def test_update_refs(tmp_path: Path, config: Config, inventory):
     for ref in not_expected_refs:
         refpath = ref_prefix / ref
         assert not refpath.exists()
+
+
+@pytest.mark.parametrize(
+    "refpath",
+    [
+        "/tmp/foo/bar",
+        "../foo/bar",
+        "sub/../../foo/bar",
+        "foo/bar/../../../../",
+    ],
+)
+def test_create_kapitan_ref_escaping_path_raises(
+    tmp_path: Path, config: Config, inventory, refpath
+):
+    rb = refs.RefBuilder(config, inventory)
+    r = refs.SecretRef.from_value("foo/bar", f"?{{vaultkv:{refpath}}}")
+    error_path = (config.refs_dir / refpath).resolve()
+    assert len(r) == 1
+    with pytest.raises(click.ClickException) as e:
+        r[0].create_kapitan_ref(config.refs_dir, rb.params)
+
+    assert (
+        e.value.message
+        == "Refs which aren't plain relative paths aren't supported: "
+        + f"vaultkv:{refpath} resolves to {error_path}"
+    )
