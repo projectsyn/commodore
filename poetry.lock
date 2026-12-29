@@ -765,21 +765,21 @@ files = [
 
 [[package]]
 name = "cruft"
-version = "2.16.0"
+version = "2.17.0"
 description = "Allows you to maintain all the necessary cruft for packaging and building projects separate from the code you intentionally write. Built on-top of CookieCutter."
 optional = false
 python-versions = ">=3.7"
 groups = ["main"]
 files = [
-    {file = "cruft-2.16.0-py3-none-any.whl", hash = "sha256:96adb81f814300a9db0fca690eaa063547f5d3c25f486ac0a366cf8da5cdfb79"},
-    {file = "cruft-2.16.0.tar.gz", hash = "sha256:184662853fbc1c16c0137fe0e9444e0cbe95e40362f5ebb2d9fae33d9223e73f"},
+    {file = "cruft-2.17.0-py3-none-any.whl", hash = "sha256:163211c86198f43ac0712697a10b52504446a15fa248a1792395fbb06ad169a6"},
+    {file = "cruft-2.17.0.tar.gz", hash = "sha256:47ee1ac48d4a6b49e805ca27f6506fba98670709be1ed6de6de661d1e7a45e27"},
 ]
 
 [package.dependencies]
 click = ">=7.1.2"
-cookiecutter = ">=1.7"
-gitpython = ">=3.0"
-typer = ">=0.4.0"
+cookiecutter = ">=2.6"
+gitpython = ">=3.1.50"
+typer = ">=0.12.5"
 
 [package.extras]
 pyproject = ["toml"]
@@ -3664,4 +3664,4 @@ dev = ["doc8", "flake8", "flake8-import-order", "rstcheck[sphinx]", "ruff", "sph
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11, <3.15"
-content-hash = "24130792ed573afe4b18c938ef4493619c276c6242b0a6a79fc94ecd903a40e9"
+content-hash = "8a4c086e9a9cc835f50374835c6d0edffa53f37b5902a93767e928cb53d31d18"

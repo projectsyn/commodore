@@ -288,7 +288,14 @@ def _validate_rendered_component(
 
     with open(tmp_path / "dependencies" / component_name / ".cruft.json") as cruftjson:
         cruft_config = json.load(cruftjson)
-        expected_keys = {"template", "commit", "checkout", "context", "directory"}
+        expected_keys = {
+            "template",
+            "commit",
+            "checkout",
+            "context",
+            "directory",
+            "accept_hooks",
+        }
         assert set(cruft_config.keys()) == expected_keys
         assert "cookiecutter" in cruft_config["context"]
 
