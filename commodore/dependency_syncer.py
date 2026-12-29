@@ -121,7 +121,7 @@ def sync_dependency(
         )
     except click.ClickException as e:
         click.secho(
-            f" > Skipping repo {depname}: Template update for {depname} raised an execption: {e}",
+            f" > Skipping repo {depname}: Template update for {depname} raised an exception: {e}",
             fg="red",
         )
         return
