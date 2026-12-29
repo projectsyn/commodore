@@ -392,9 +392,14 @@ class Templater(ABC):
         """Helper for update() which either prints or commits the changes in the
         dependency repo"""
         if not commit:
-            diff_text, updated = self.diff(
-                ignore_template_commit=ignore_template_commit
-            )
+            try:
+                diff_text, updated = self.diff(
+                    ignore_template_commit=ignore_template_commit
+                )
+            except MergeConflict as e:
+                raise click.ClickException(
+                    f"Can't compute diff for template changes: merge error in '{e}'. "
+                )
             if updated:
                 indented = textwrap.indent(diff_text, "     ")
                 message = f" > Changes:\n{indented}"
