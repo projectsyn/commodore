@@ -113,11 +113,18 @@ def sync_dependency(
     t = templater.from_existing(config, d.target_dir)
     if template_version is not None:
         t.template_version = template_version
-    changed = t.update(
-        print_completion_message=False,
-        commit=not dry_run,
-        ignore_template_commit=True,
-    )
+    try:
+        changed = t.update(
+            print_completion_message=False,
+            commit=not dry_run,
+            ignore_template_commit=True,
+        )
+    except click.ClickException as e:
+        click.secho(
+            f" > Skipping repo {depname}: Template update for {depname} raised an execption: {e}",
+            fg="red",
+        )
+        return
 
     # Create or update PR if there were updates
     comment = render_pr_comment(d)
