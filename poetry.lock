@@ -3550,14 +3550,14 @@ files = [
 
 [[package]]
 name = "url-normalize"
-version = "4.0.0"
+version = "4.1.0"
 description = "URL normalization for Python"
 optional = false
 python-versions = ">=3.11"
 groups = ["main"]
 files = [
-    {file = "url_normalize-4.0.0-py3-none-any.whl", hash = "sha256:dea616fc9c3d4c8bcd46fcaa783bb4e402b4f272789650919e473c5a86a7b3eb"},
-    {file = "url_normalize-4.0.0.tar.gz", hash = "sha256:52ad9004d6278ea4b581f1cf2f4d016c4873bf3d81fd749b7472ac0206355d05"},
+    {file = "url_normalize-4.1.0-py3-none-any.whl", hash = "sha256:19838b41278ef99dcf017ce681abf8a90f2e7767a756670e2055114be78c331a"},
+    {file = "url_normalize-4.1.0.tar.gz", hash = "sha256:3e689a0a37ca780e60c119b8d17b104780da207f05e4dbb3aaffaab8cf9de2ba"},
 ]
 
 [package.dependencies]
@@ -3664,4 +3664,4 @@ dev = ["doc8", "flake8", "flake8-import-order", "rstcheck[sphinx]", "ruff", "sph
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.11, <3.15"
-content-hash = "8a4c086e9a9cc835f50374835c6d0edffa53f37b5902a93767e928cb53d31d18"
+content-hash = "3cdfbec06b3801f935e910b58491c7892d829408a139b1db8085e471c9da023a"
